@@ -1,0 +1,51 @@
+/* ===== 全局基础样式（不再引用 base.css） ===== */
+
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: dark;
+}
+
+/* 清理默认 margin/padding，统一盒模型 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  color: #ffffff;
+  background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+}
+
+/* 根节点铺满高度，交给 App.vue 去做具体布局 */
+#app {
+  min-height: 100vh;
+}
+
+/* ===== Apple 风滚动条（全局） ===== */
+
+/* 默认隐藏滚动条轨道，让界面更干净 */
+::-webkit-scrollbar {
+  width: 6px;     /* 垂直滚动条 */
+  height: 6px;    /* 水平滚动条 */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.45);
+}

@@ -1,0 +1,27 @@
+{
+  "performance_metrics": {
+    "yolo_emonet": {
+      "avg_inference_time_ms": 16.5,
+      "fps": 60.6,
+      "avg_confidence": 0.22,
+      "success_rate": 100.0,
+      "total_frames": 1036,
+      "successful_frames": 1036
+    },
+    "fer": {
+      "avg_inference_time_ms": 51.2,
+      "fps": 19.5,
+      "avg_confidence": 0.96,
+      "success_rate": 100.0,
+      "total_frames": 1036,
+      "successful_frames": 1036
+    }
+  },
+  "comparison": {
+    "speed_improvement": "+67.8%",
+    "fps_improvement": "+210%",
+    "match_rate": "46.3%",
+    "total_frames": 1036,
+    "matched_frames": 480
+  }
+}

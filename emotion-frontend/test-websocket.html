@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket 连接测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .status {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .status.connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .icon {
+            font-size: 24px;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+            display: inline-block;
+            width: 120px;
+        }
+        
+        .info-value {
+            color: #212529;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+        
+        .log {
+            background: #212529;
+            color: #00ff00;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+        }
+        
+        .log-time {
+            color: #888;
+        }
+        
+        .log-success {
+            color: #00ff00;
+        }
+        
+        .log-error {
+            color: #ff4444;
+        }
+        
+        .log-info {
+            color: #00bfff;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .message-count {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .info-label {
+                width: 100%;
+                display: block;
+                margin-bottom: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 WebSocket 连接测试</h1>
+        <p class="subtitle">用于诊断移动端 WebSocket 连接问题</p>
+        
+        <div id="status" class="status connecting">
+            <span class="icon">⏳</span>
+            <span>正在连接...</span>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-item">
+                <span class="info-label">当前协议：</span>
+                <span class="info-value" id="protocol"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">当前域名：</span>
+                <span class="info-value" id="host"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">WebSocket URL：</span>
+                <span class="info-value" id="wsUrl"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">连接状态：</span>
+                <span class="info-value" id="readyState"></span>
+            </div>
+        </div>
+        
+        <div>
+            <button id="reconnectBtn" disabled>重新连接</button>
+            <button id="clearLogBtn">清空日志</button>
+        </div>
+        
+        <div class="message-count">
+            收到消息: <span id="messageCount">0</span>
+        </div>
+        
+        <h3 style="margin: 20px 0 10px 0; color: #333;">连接日志：</h3>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        let messageCount = 0;
+        
+        const statusEl = document.getElementById('status');
+        const protocolEl = document.getElementById('protocol');
+        const hostEl = document.getElementById('host');
+        const wsUrlEl = document.getElementById('wsUrl');
+        const readyStateEl = document.getElementById('readyState');
+        const logEl = document.getElementById('log');
+        const messageCountEl = document.getElementById('messageCount');
+        const reconnectBtn = document.getElementById('reconnectBtn');
+        const clearLogBtn = document.getElementById('clearLogBtn');
+        
+        // 显示基本信息
+        protocolEl.textContent = window.location.protocol;
+        hostEl.textContent = window.location.host;
+        
+        // 构建 WebSocket URL
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${wsProtocol}//${window.location.host}/ws/emotion`;
+        wsUrlEl.textContent = wsUrl;
+        
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-${type}">${message}</span>`;
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+        
+        function updateStatus(status, icon, text) {
+            statusEl.className = `status ${status}`;
+            statusEl.innerHTML = `<span class="icon">${icon}</span><span>${text}</span>`;
+        }
+        
+        function updateReadyState() {
+            if (!ws) {
+                readyStateEl.textContent = 'null';
+                return;
+            }
+            
+            const states = {
+                0: 'CONNECTING (0)',
+                1: 'OPEN (1)',
+                2: 'CLOSING (2)',
+                3: 'CLOSED (3)'
+            };
+            readyStateEl.textContent = states[ws.readyState] || 'UNKNOWN';
+        }
+        
+        function connect() {
+            log('开始连接 WebSocket...', 'info');
+            log(`URL: ${wsUrl}`, 'info');
+            
+            try {
+                ws = new WebSocket(wsUrl);
+                updateReadyState();
+                reconnectBtn.disabled = true;
+                
+                ws.onopen = () => {
+                    log('✓ WebSocket 连接成功！', 'success');
+                    updateStatus('connected', '✅', '已连接');
+                    updateReadyState();
+                    reconnectBtn.disabled = false;
+                };
+                
+                ws.onmessage = (event) => {
+                    messageCount++;
+                    messageCountEl.textContent = messageCount;
+                    
+                    try {
+                        const data = JSON.parse(event.data);
+                        log(`收到消息 #${messageCount}: emotion=${data.emotion}, confidence=${data.confidence?.toFixed(2)}`, 'success');
+                        
+                        // 每10条消息显示一次详细信息
+                        if (messageCount % 10 === 0) {
+                            log(`详细数据: ${JSON.stringify(data)}`, 'info');
+                        }
+                    } catch (e) {
+                        log(`收到消息 #${messageCount}: ${event.data.substring(0, 100)}`, 'success');
+                    }
+                };
+                
+                ws.onerror = (error) => {
+                    log('✗ WebSocket 错误！', 'error');
+                    log(`错误详情: ${error.message || '未知错误'}`, 'error');
+                    updateStatus('disconnected', '❌', '连接错误');
+                    updateReadyState();
+                    reconnectBtn.disabled = false;
+                };
+                
+                ws.onclose = (event) => {
+                    log(`✗ WebSocket 连接关闭`, 'error');
+                    log(`关闭代码: ${event.code}, 原因: ${event.reason || '无'}`, 'error');
+                    updateStatus('disconnected', '⭕', '未连接');
+                    updateReadyState();
+                    reconnectBtn.disabled = false;
+                };
+                
+            } catch (error) {
+                log(`✗ 创建 WebSocket 失败: ${error.message}`, 'error');
+                updateStatus('disconnected', '❌', '连接失败');
+                reconnectBtn.disabled = false;
+            }
+        }
+        
+        reconnectBtn.addEventListener('click', () => {
+            if (ws) {
+                ws.close();
+            }
+            messageCount = 0;
+            messageCountEl.textContent = '0';
+            connect();
+        });
+        
+        clearLogBtn.addEventListener('click', () => {
+            logEl.innerHTML = '';
+            log('日志已清空', 'info');
+        });
+        
+        // 自动连接
+        connect();
+        
+        // 定期更新状态
+        setInterval(updateReadyState, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emotion WebSocket 测试</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 16px;
+      background: #0b1120;
+      color: #e5e7eb;
+    }
+    .card {
+      background: rgba(15,23,42,0.9);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .status {
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #a5b4fc;
+    }
+    .log {
+      font-family: "SF Mono","Consolas","Monaco",monospace;
+      font-size: 13px;
+      background: rgba(15,23,42,0.9);
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.4);
+      padding: 10px;
+      height: 320px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    button {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #4f46e5;
+      color: #e5e7eb;
+      font-size: 13px;
+    }
+    button:disabled {
+      background: #374151;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>Emotion WebSocket 实时状态测试</h2>
+  <p class="status" id="status">状态：未连接</p>
+  <p style="font-size: 13px; color:#9ca3af;">
+    说明：本页会连接 <code>ws://127.0.0.1:9200/ws/emotion</code>，
+    每当 Java 从 Python 拉到最新情绪状态时，这里会收到一条 JSON 消息。
+  </p>
+  <div style="margin: 8px 0 12px;">
+    <button id="connectBtn">连接 WebSocket</button>
+  </div>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const logEl = document.getElementById('log');
+  const btn = document.getElementById('connectBtn');
+  let ws = null;
+
+  function log(line) {
+    const time = new Date().toISOString().substring(11, 19);
+    logEl.textContent += `[${time}] ${line}\n`;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = '状态：' + text;
+  }
+
+  btn.addEventListener('click', () => {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.close();
+      return;
+    }
+
+    ws = new WebSocket('ws://127.0.0.1:9200/ws/emotion');
+    setStatus('连接中...');
+    btn.disabled = true;
+
+    ws.onopen = () => {
+      setStatus('已连接');
+      btn.textContent = '断开连接';
+      btn.disabled = false;
+      log('WebSocket 已连接。');
+    };
+
+    ws.onmessage = (event) => {
+      log('收到消息：' + event.data);
+    };
+
+    ws.onclose = () => {
+      setStatus('已关闭');
+      btn.textContent = '连接 WebSocket';
+      btn.disabled = false;
+      log('WebSocket 已关闭。');
+    };
+
+    ws.onerror = (err) => {
+      setStatus('发生错误');
+      log('WebSocket 错误：' + err);
+    };
+  });
+</script>
+</body>
+</html>

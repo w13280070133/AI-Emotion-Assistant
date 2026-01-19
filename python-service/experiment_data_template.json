@@ -1,0 +1,211 @@
+{
+  "metadata": {
+    "date": "2025-11-30 13:47:37",
+    "hardware": {
+      "cpu": "请填写 CPU 型号",
+      "gpu": "请填写 GPU 型号",
+      "ram": "请填写内存大小"
+    },
+    "software": {
+      "python": "3.12.7",
+      "pytorch": "2.2.2+cu121",
+      "opencv": "4.x",
+      "hsemotion": "0.3.0"
+    }
+  },
+  "performance_metrics": {
+    "yolo_emonet": {
+      "avg_inference_time_ms": 0.0,
+      "fps": 0.0,
+      "avg_confidence": 0.0,
+      "success_rate": 0.0,
+      "total_frames": 0,
+      "successful_frames": 0
+    },
+    "fer": {
+      "avg_inference_time_ms": 0.0,
+      "fps": 0.0,
+      "avg_confidence": 0.0,
+      "success_rate": 0.0,
+      "total_frames": 0,
+      "successful_frames": 0
+    }
+  },
+  "accuracy_metrics": {
+    "emotions": [
+      "neutral",
+      "happy",
+      "sad",
+      "angry",
+      "fear",
+      "surprised"
+    ],
+    "yolo_emonet": {
+      "neutral": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "happy": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "sad": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "angry": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "fear": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "surprised": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      }
+    },
+    "fer": {
+      "neutral": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "happy": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "sad": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "angry": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "fear": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      },
+      "surprised": {
+        "correct": 0,
+        "total": 0,
+        "accuracy": 0.0
+      }
+    }
+  },
+  "confusion_matrix": {
+    "yolo_emonet": {
+      "neutral": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "happy": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sad": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "angry": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fear": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "surprised": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fer": {
+      "neutral": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "happy": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sad": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "angry": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fear": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "surprised": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "typical_samples": []
+}

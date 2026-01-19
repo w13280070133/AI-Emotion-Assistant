@@ -1,0 +1,15 @@
+server:
+  port: 9200
+
+spring:
+  application:
+    name: emotion-backend
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info"
+
+python:
+  base-url: "http://127.0.0.1:9100"
